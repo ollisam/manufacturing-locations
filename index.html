@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manufacturing locations</title>
+  <link href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <main data-locator-init class="store-locator">
+    <div class="store-locator__container">
+      <div data-locator-inner class="store-locator__inner">
+        <div class="store-locator__side">
+          <div data-locator-header class="store-locator__header">
+            <h1 class="store-locator__heading">Manufacturing locations</h1>
+          </div>
+          <!-- Small screens only: one button per continent in locations.js -->
+          <div data-locator-regions role="group" aria-label="Region" class="regions"></div>
+          <div class="store-locator__collection">
+            <div data-locator-list class="store-locator__list"></div>
+          </div>
+        </div>
+        <div data-locator-main class="store-locator__main">
+          <div data-locator-map class="store-locator__map"></div>
+          <div data-locator-drawer role="dialog" aria-labelledby="drawer-title" class="drawer">
+            <div data-locator-drawer-bar class="drawer__bar">
+              <button type="button" data-locator-drawer-prev aria-label="Previous location" class="drawer__icon-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="icon"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+              <button type="button" data-locator-drawer-next aria-label="Next location" class="drawer__icon-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="icon"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+              <span data-locator-drawer-counter class="drawer__counter"></span>
+              <button type="button" data-locator-drawer-close aria-label="Close details" class="drawer__icon-button drawer__close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="icon"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+            </div>
+            <div data-locator-drawer-scroll class="drawer__scroll">
+              <figure data-locator-drawer-figure class="drawer__figure">
+                <img data-locator-drawer-image alt="" class="drawer__image">
+                <figcaption data-locator-drawer-caption class="drawer__caption"></figcaption>
+              </figure>
+              <div data-locator-drawer-body id="location-details" class="drawer__body">
+                <h2 data-locator-drawer-title id="drawer-title" tabindex="-1" class="drawer__title"></h2>
+                <p data-locator-drawer-place class="drawer__place"></p>
+                <ul data-locator-drawer-sites role="list" class="drawer__sites"></ul>
+                <ul data-locator-drawer-types aria-label="Facility type" class="drawer__types"></ul>
+                <p data-locator-drawer-empty class="drawer__empty">Details for this location are coming soon.</p>
+                <dl data-locator-drawer-facts class="drawer__facts"></dl>
+              </div>
+            </div>
+          </div>
+          <p data-locator-status role="status" class="visually-hidden"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Cloned once per continent in locations.js -->
+  <template data-locator-group-template>
+    <section class="store-locator__group">
+      <h2 data-locator-group-name class="store-locator__group-heading"></h2>
+      <ul data-locator-group-items role="list" class="store-locator__group-items"></ul>
+    </section>
+  </template>
+
+  <!-- Cloned once per entry in locations.js -->
+  <template data-locator-item-template>
+    <li>
+      <button type="button" data-locator-item class="store-locator__item">
+        <span data-locator-item-name class="store-locator__item-name"></span><span data-locator-item-country class="store-locator__item-country"></span>
+      </button>
+    </li>
+  </template>
+
+  <template data-locator-region-template>
+    <button type="button" class="regions__button"><span data-locator-region-name></span> <span data-locator-region-count class="regions__count"></span></button>
+  </template>
+
+  <template data-locator-marker-template>
+    <div aria-hidden="true" class="globe-marker">
+      <span data-locator-marker-name class="globe-marker__name"></span>
+      <div data-locator-marker-pin class="globe-marker__pin">
+        <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="globe-marker__icon">
+          <path d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="currentColor" stroke-miterlimit="10" stroke-width="1.5"></path>
+          <path d="M12 13C13.6569 13 15 11.6569 15 10C15 8.34315 13.6569 7 12 7C10.3431 7 9 8.34315 9 10C9 11.6569 10.3431 13 12 13Z" stroke="currentColor" stroke-miterlimit="10" stroke-width="1.5"></path>
+        </svg>
+      </div>
+    </div>
+  </template>
+
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <script src="locations.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

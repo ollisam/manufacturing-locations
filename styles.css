@@ -1,0 +1,861 @@
+:root {
+  --accent: #0076ba;
+  /* Darker accent for text on the tint, to keep it readable */
+  --accent-dark: #005c92;
+  --accent-tint: #e8f3fa;
+  --ink: #1c1f23;
+  --muted: #5d646c;
+  --line: #dfe3e6;
+  --hover: #f4f4f4;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  color: var(--ink);
+  background: #fff;
+  margin: 0;
+  font-family: Haffer, Inter, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.visually-hidden {
+  white-space: nowrap;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  position: absolute;
+  overflow: hidden;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ---------- Layout ---------- */
+
+.store-locator {
+  width: 100%;
+  height: min(100svh, 100rem);
+}
+
+.store-locator__container {
+  width: 100%;
+  height: 100%;
+  padding: 2em;
+}
+
+.store-locator__inner {
+  gap: 2em;
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.store-locator__main {
+  background-color: #f4f4f4;
+  border-radius: 1em;
+  flex: 1;
+  position: relative;
+  overflow: clip;
+}
+
+.store-locator__map {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Location list ---------- */
+
+/* Rows are inset so their hover fill has room while text stays aligned */
+.store-locator__side {
+  width: 100%;
+  max-width: 20em;
+  margin-inline: -.75em;
+  overflow: auto;
+}
+
+.store-locator__header {
+  padding: 0 .75em 1.75em;
+}
+
+.store-locator__heading {
+  letter-spacing: -.02em;
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.store-locator__list {
+  gap: 1.75em;
+  flex-flow: column;
+  display: flex;
+}
+
+.store-locator__group-heading {
+  color: var(--muted);
+  margin: 0;
+  padding: 0 .75rem .375rem;
+  font-size: .8125em;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.store-locator__group-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store-locator__item {
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: .5rem;
+  width: 100%;
+  padding: .5rem .75rem;
+  font: inherit;
+  line-height: 1.25;
+  text-align: left;
+  transition: background-color .15s;
+  display: block;
+}
+
+.store-locator__item[data-hover="true"],
+.store-locator__item:active {
+  background-color: var(--hover);
+}
+
+.store-locator__item[data-active="true"] {
+  background-color: var(--accent-tint);
+}
+
+.store-locator__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.store-locator__item-name {
+  font-weight: 500;
+}
+
+.store-locator__item-country {
+  color: var(--muted);
+}
+
+.store-locator__item[data-active="true"] :is(.store-locator__item-name, .store-locator__item-country) {
+  color: var(--accent-dark);
+}
+
+/* ---------- Regions (small screens only) ---------- */
+
+.regions {
+  display: none;
+}
+
+.regions__button {
+  cursor: pointer;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #8a9299;
+  border-radius: 100em;
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 .875rem;
+  font: 500 .9375rem/1 Haffer, Inter, Arial, sans-serif;
+  transition: background-color .15s, color .15s;
+}
+
+.regions__count {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.regions__button[aria-pressed="true"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.regions__button[aria-pressed="true"],
+.regions__button[aria-pressed="true"] .regions__count {
+  color: #fff;
+}
+
+.regions__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Details drawer ---------- */
+
+.drawer {
+  z-index: 10;
+  background-color: #fff;
+  border-radius: .75em;
+  flex-flow: column;
+  width: min(24em, 100% - 2em);
+  max-height: calc(100% - 2em);
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  overflow: hidden;
+  box-shadow: 0 1px 2px #0000000f, 0 8px 28px #0000001a;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(3em);
+  transition: opacity .3s, visibility .3s, transform .45s cubic-bezier(.2, .8, .2, 1);
+  display: flex;
+}
+
+[data-drawer="open"] .drawer {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  /* Visible at once, so focus can move into it straight away */
+  transition-duration: .3s, 0s, .45s;
+}
+
+/* Stays put while stepping through locations, so the buttons never move */
+.drawer__bar {
+  flex: none;
+  align-items: center;
+  gap: .25em;
+  padding: .5em;
+  display: flex;
+}
+
+.drawer__counter {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-left: .375em;
+  font-size: .875em;
+}
+
+.drawer__icon-button {
+  cursor: pointer;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: .5rem;
+  justify-content: center;
+  align-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  transition: background-color .15s;
+  display: flex;
+}
+
+.drawer__icon-button:is(:hover, :active) {
+  background-color: var(--hover);
+}
+
+.drawer__close {
+  margin-left: auto;
+}
+
+.drawer__icon-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.drawer__scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.drawer__image {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background-color: var(--hover);
+  width: 100%;
+  display: block;
+}
+
+.drawer__body {
+  padding: 1.25em 1.25em 1.5em;
+}
+
+.drawer__figure {
+  margin: 0;
+  position: relative;
+}
+
+.drawer__caption {
+  color: #fff;
+  background-color: #1c1f23cc;
+  border-radius: .25rem;
+  padding: .25rem .5rem;
+  font-size: .8125rem;
+  line-height: 1.3;
+  position: absolute;
+  bottom: .75rem;
+  left: .75rem;
+}
+
+.drawer__figure[hidden] + .drawer__body {
+  padding-top: .5em;
+}
+
+.drawer__title {
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  margin: 0;
+  outline: none;
+  font-size: 1.375em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.drawer__place {
+  color: var(--muted);
+  margin: .25em 0 0;
+  line-height: 1.4;
+}
+
+.drawer__types {
+  flex-wrap: wrap;
+  gap: .375em;
+  margin: .875em 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+}
+
+.drawer__types li {
+  color: var(--accent-dark);
+  background-color: var(--accent-tint);
+  border-radius: .375rem;
+  padding: .3125rem .5rem;
+  font-size: .8125em;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* The sites in a group, to choose from */
+.drawer__sites {
+  margin: .75rem -.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawer__site {
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: .5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.drawer__site:is(:hover, :active) {
+  background-color: var(--hover);
+}
+
+.drawer__site:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.drawer__site strong {
+  font-weight: 500;
+  display: block;
+}
+
+.drawer__site span {
+  color: var(--muted);
+}
+
+.drawer__empty {
+  color: var(--muted);
+  margin: 1em 0 0;
+  line-height: 1.5;
+}
+
+/* One table for everything: labels share a column, values share a left edge */
+.drawer__facts {
+  margin: 1.25rem 0 0;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.drawer__facts > div {
+  border-top: 1px solid #eceef0;
+  grid-template-columns: 6.5rem 1fr;
+  align-items: baseline;
+  gap: .125rem 1rem;
+  padding: .75rem 0;
+  display: grid;
+}
+
+.drawer__facts > div:last-child {
+  padding-bottom: 0;
+}
+
+.drawer__facts dt {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.drawer__facts dd {
+  white-space: pre-line;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+/* ---------- Globe (based on Osmo Interactive Globe) ---------- */
+
+/* No `position` here: MapLibre positions markers itself */
+.globe-marker {
+  cursor: pointer;
+  width: 2.5em;
+  height: 2.5em;
+}
+
+/* Fades when pins join into a group or split out of one */
+.globe-marker__pin {
+  color: #fff;
+  background-color: var(--accent);
+  border-radius: 100em;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: .625em;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity var(--marker-fade) ease, transform var(--marker-fade) ease;
+  display: flex;
+}
+
+.globe-marker[data-shown="true"] .globe-marker__pin {
+  opacity: 1;
+  transform: none;
+}
+
+.globe-marker[data-shown="false"] {
+  pointer-events: none;
+}
+
+/* Pins MapLibre has hidden behind the globe shouldn't catch clicks */
+.globe-marker[style*="opacity: 0;"] {
+  pointer-events: none;
+}
+
+.globe-marker__count {
+  font-family: Haffer, Inter, Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.globe-marker__icon {
+  width: 100%;
+}
+
+.globe-marker[data-active="true"] {
+  z-index: 1;
+}
+
+.globe-marker[data-active="true"] .globe-marker__pin {
+  outline: 1px solid var(--accent);
+  outline-offset: .5em;
+}
+
+.globe-marker[data-hover="true"] {
+  z-index: 2;
+}
+
+.globe-marker__name {
+  color: var(--accent);
+  background-color: #fff;
+  border-radius: .375rem;
+  padding: .375rem .5rem;
+  font-family: Haffer, Inter, Arial, sans-serif;
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px #00000026;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+  position: absolute;
+  bottom: calc(100% + .75rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.globe-marker[data-label="true"] .globe-marker__name {
+  opacity: 1;
+}
+
+/* Lists the sites in a group that can't be separated by zooming */
+.group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-list__item {
+  cursor: pointer;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: .375rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem;
+  font: 500 .875rem/1.25 Haffer, Inter, Arial, sans-serif;
+  text-align: left;
+}
+
+.group-list__item:hover {
+  background-color: var(--hover);
+}
+
+.group-list__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* ---------- Map controls ---------- */
+
+.maplibregl-ctrl-group button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.spin-toggle {
+  color: var(--ink);
+  justify-content: center;
+  align-items: center;
+  display: flex !important;
+}
+
+.spin-toggle[data-paused="true"] .spin-toggle__pause,
+.spin-toggle[data-paused="false"] .spin-toggle__play {
+  display: none;
+}
+
+/* Nothing rotates while a location is selected or a group is zoomed in on */
+:is([data-selected="true"], [data-group-in-view="true"]) .spin-control {
+  display: none;
+}
+
+/* Scroll hint: a centered label instead of MapLibre's full dark overlay */
+.maplibregl-map .maplibregl-cooperative-gesture-screen {
+  color: #fff;
+  background: #1c1f23e6;
+  border-radius: .75rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 1rem 1.5rem;
+  font-family: Haffer, Inter, Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 8px 28px #00000033;
+  transition: opacity .3s ease 1s;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+
+.maplibregl-map .maplibregl-cooperative-gesture-screen.maplibregl-show {
+  transition: opacity .15s;
+}
+
+/* Small globes: leave the map controls clear */
+@media screen and (max-width: 767px) {
+  .maplibregl-map .maplibregl-cooperative-gesture-screen {
+    padding: .75rem 1rem;
+    font-size: 1rem;
+    left: calc(50% + 1.75rem);
+    max-width: calc(100% - 5rem);
+  }
+}
+
+/* Centers the hint in the part of the globe the drawer leaves uncovered */
+[data-drawer="open"] .maplibregl-cooperative-gesture-screen {
+  left: calc((100% - 25rem) / 2);
+}
+
+/* Finger-sized controls */
+@media (pointer: coarse) {
+  .maplibregl-ctrl-group button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+/* Short laptop screens: tighten up so every location still fits */
+@media screen and (min-width: 992px) and (max-height: 719px) {
+  .store-locator__container {
+    padding: 1em 1.5em;
+  }
+
+  .store-locator__header {
+    padding-bottom: 1em;
+  }
+
+  .store-locator__list {
+    gap: 1em;
+  }
+
+  .store-locator__item {
+    padding-block: .3125rem;
+  }
+
+  .drawer__image {
+    aspect-ratio: 5 / 2;
+  }
+}
+
+/* The map sits between the region buttons and the list (see placeGlobe in script.js) */
+@media screen and (max-width: 991px) {
+  .store-locator {
+    height: auto;
+  }
+
+  .store-locator__container {
+    padding:
+      max(1rem, env(safe-area-inset-top))
+      max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+  }
+
+  .store-locator__inner {
+    display: block;
+  }
+
+  .store-locator__side {
+    width: auto;
+    max-width: none;
+    overflow: visible;
+  }
+
+  .store-locator__header {
+    padding-bottom: 1rem;
+  }
+
+  .store-locator__main {
+    aspect-ratio: 2 / 1;
+    max-height: calc(100svh - 1.5rem);
+    margin: 0 .75em 1.5em;
+  }
+
+  .store-locator__item {
+    padding-block: .75rem;
+  }
+
+  .store-locator__group-heading,
+  .drawer__types li {
+    font-size: .875rem;
+  }
+
+  .drawer__facts {
+    font-size: 1rem;
+  }
+
+  .store-locator__item-name {
+    flex: none;
+  }
+
+  .store-locator__item {
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    display: flex;
+  }
+
+  .store-locator__item-country {
+    flex: 1;
+    margin-left: -.75rem;
+    white-space: pre;
+  }
+
+  .store-locator__item::after {
+    content: "";
+    border: solid var(--muted);
+    border-width: 1.5px 1.5px 0 0;
+    flex: none;
+    width: .5rem;
+    height: .5rem;
+    margin-right: .25rem;
+    transform: rotate(45deg);
+  }
+
+  /* One region at a time. Its button already names it. */
+  .regions {
+    gap: .5rem;
+    margin-bottom: 1rem;
+    padding: .25rem .75em;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .store-locator__group:not([data-current="true"]),
+  .store-locator__group-heading,
+  .spin-control {
+    display: none;
+  }
+
+  /* The sea is as white as the page, so the map needs an edge */
+  .store-locator__main::after {
+    content: "";
+    border: 1px solid var(--line);
+    border-radius: inherit;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Zoom buttons within thumb reach, clear of the pins */
+  .store-locator__map .maplibregl-ctrl-top-left {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: auto;
+  }
+
+  .store-locator__map .maplibregl-ctrl-top-left .maplibregl-ctrl {
+    margin: 0 .625rem .625rem 0;
+  }
+
+  /* The drawer becomes a panel from the bottom, as wide as the map */
+  .drawer {
+    border-radius: 1rem 1rem 0 0;
+    width: auto;
+    max-height: max(50svh, 100svh - var(--panel-space, 50svh));
+    margin-inline:
+      max(1rem, env(safe-area-inset-left))
+      max(1rem, env(safe-area-inset-right));
+    padding-bottom: env(safe-area-inset-bottom);
+    position: fixed;
+    inset: auto 0 0;
+    box-shadow: 0 -4px 28px #00000026;
+    transform: translateY(100%);
+  }
+
+  /* Room to scroll the map to the top while the panel is open */
+  [data-drawer="open"].store-locator {
+    padding-bottom: 100svh;
+  }
+
+  .drawer__bar {
+    cursor: grab;
+    touch-action: none;
+    padding-top: 1rem;
+    position: relative;
+  }
+
+  .drawer__bar::before {
+    content: "";
+    background-color: #b4babf;
+    border-radius: 1rem;
+    width: 2.25rem;
+    height: .25rem;
+    position: absolute;
+    top: .5rem;
+    left: calc(50% - 1.125rem);
+  }
+
+  .drawer__image {
+    aspect-ratio: 5 / 2;
+  }
+
+  .drawer[data-view="sites"] :is([data-locator-drawer-prev], [data-locator-drawer-next]) {
+    display: none;
+  }
+
+  .drawer[data-view="sites"] .drawer__body {
+    padding-top: 0;
+  }
+
+  [data-drawer="open"] .maplibregl-cooperative-gesture-screen {
+    left: 50%;
+  }
+}
+
+/* Tablet: a shallower photo, so the panel stays clear of the map */
+@media screen and (min-width: 40rem) and (max-width: 991px) {
+  /* Set, so that the height limit doesn't also narrow the map */
+  .store-locator__main {
+    width: calc(100% - 1.5em);
+  }
+
+  .drawer__image {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+@media screen and (max-width: 767px) and (orientation: portrait) {
+  .store-locator__main {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Phones: the map and the panel both run edge to edge */
+@media screen and (max-width: 39.99rem) {
+  .store-locator__main {
+    border-radius: 0;
+    margin-inline:
+      calc(.75em - max(1rem, env(safe-area-inset-left)))
+      calc(.75em - max(1rem, env(safe-area-inset-right)));
+  }
+
+  .store-locator__main::after {
+    border-width: 1px 0;
+  }
+
+  .drawer {
+    margin-inline: 0;
+  }
+}
+
+@media screen and (max-width: 39.99rem) and (orientation: portrait) {
+  .store-locator__main {
+    aspect-ratio: 16 / 11;
+  }
+}
+
+/* Very narrow screens or large text: labels go above their values */
+@media screen and (max-width: 22rem) {
+  .drawer__facts > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  [data-drawer="open"] .drawer,
+  .globe-marker__pin {
+    transition: none;
+  }
+}
