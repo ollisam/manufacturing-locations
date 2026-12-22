@@ -10,6 +10,7 @@
 // caption          For photos that show a product rather than the site itself.
 // imageAlt         Describes a product photo to screen readers when it has no caption.
 // address          A list of lines. addressLabel replaces the "Address" heading.
+// mapSearch        What "View on maps" searches for, if Google Maps can't find the address.
 //
 // source is for your reference only and isn't shown on the page.
 window.LOCATIONS = [
@@ -91,6 +92,7 @@ window.LOCATIONS = [
     specialization: "Upper-limb prosthetics and bionic hands",
     formerly: "Touch Bionics",
     address: ["Integration House", "Alba Business Park", "Livingston EH54 7EG", "West Lothian", "United Kingdom"],
+    mapSearch: "EH54 7EG, United Kingdom",
     source: "https://www.ossur.com/global/about-ossur/our-locations",
   },
   {
@@ -151,6 +153,7 @@ window.LOCATIONS = [
     specialization: "Soft goods for bracing and supports",
     addressLabel: "Regional office",
     address: ["2F, W16 B", "No. 1801 Hongmei Road", "200233 Shanghai", "China"],
+    mapSearch: "1801 Hongmei Road, 200233 Shanghai, China",
     source: "https://www.ossur.com/global/investor-relations/our-business/our-business-model",
   },
 ];

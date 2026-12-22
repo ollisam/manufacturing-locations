@@ -225,13 +225,13 @@ function initManufacturingLocator() {
     wrapper.setAttribute("data-group-in-view", String(value));
   }
 
-  // On smaller screens the map sits between the region buttons and the list. Moving it
+  // On smaller screens the map sits above the region buttons and the list. Moving it
   // in the document keeps the reading and focus order the same as the visual order.
   function placeGlobe() {
     const main = wrapper.querySelector("[data-locator-main]");
     const small = window.matchMedia("(max-width: 991px)");
     const place = () => {
-      if (small.matches) wrapper.querySelector("[data-locator-regions]").after(main);
+      if (small.matches) wrapper.querySelector("[data-locator-regions]").before(main);
       else wrapper.querySelector("[data-locator-inner]").append(main);
     };
     small.addEventListener("change", place);
@@ -334,8 +334,7 @@ function initManufacturingLocator() {
         return;
       }
       // Bring the map to the top and give the panel the space below it
-      const regions = wrapper.querySelector("[data-locator-regions]");
-      const top = regions.getBoundingClientRect().top + window.scrollY - 8;
+      const top = mapEl.getBoundingClientRect().top + window.scrollY - 8;
       const mapBottom = mapEl.getBoundingClientRect().bottom + window.scrollY;
       wrapper.style.setProperty("--panel-space", `${Math.round(mapBottom - top + 8)}px`);
       if (!wasOpen || returnTo === null) returnTo = window.scrollY;
@@ -387,12 +386,14 @@ function initManufacturingLocator() {
       );
 
       get("empty").hidden = Boolean(types.length || facts.length);
+      get("directions").hidden = false;
+      get("directions").href = mapsUrl(location);
     }
 
     // For a group that can't be separated by zooming: its sites, to choose from
     function renderSites(indexes) {
       el.setAttribute("data-view", "sites");
-      ["figure", "place", "types", "facts", "empty"].forEach((name) => { get(name).hidden = true; });
+      ["figure", "place", "types", "facts", "empty", "directions"].forEach((name) => { get(name).hidden = true; });
       get("counter").textContent = "";
       setText("title", `${indexes.length} locations`);
       get("sites").hidden = false;
@@ -444,6 +445,12 @@ function initManufacturingLocator() {
     const element = document.createElement(tag);
     element.textContent = text;
     return element;
+  }
+
+  // Searches for the address, because lat / lng may only point at the town
+  function mapsUrl({ mapSearch, address = [], lat, lng }) {
+    const query = mapSearch || address.join(", ") || `${lat},${lng}`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   }
 
   function placeName({ name, country }) {
